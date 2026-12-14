@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DispatchSky | Operations intelligence</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="style.css">
+<header><nav><a href="./" style="text-decoration:none"><strong><svg width="36" height="34" viewBox="0 0 36 34"><path fill="#487bff" d="M1 18L34 2 23 33 16 21Z"/><path fill="#b6e8ff" d="M16 21L34 2 10 19 11 29Z"/></svg>DispatchSky</strong></a><button id="overview">Home</button><button id="network">Hub comparison</button><button id="historyBtn">History</button><span></span><button id="settings">⚙ &nbsp;Settings</button><button id="alerts">Alerts</button><a href="method.html">Method</a></nav></header>
+<aside aria-label="Workspace"><button data-page="home" class="on">Overview</button><button data-page="route">Route planner</button><button data-page="impact">Cost simulator</button><button data-page="trends">Trends</button><button data-page="ask">Ask Sky</button><button id="report">PDF report</button><button id="theme" aria-label="Toggle colour theme">Dark mode</button></aside>
+<main><div class="line intro"><div><h1>Dispatch overview</h1><div id="status" role="status"></div></div><span></span><select id="city" aria-label="Select hub"></select><button id="refresh" aria-label="Refresh forecasts">↻</button><button class="primary" id="exportBtn">Export CSV</button></div>
+<div id="home"><div id="metrics"></div>
+<div class="pair"><section id="plot"><div class="line"><h2>Disruption forecast</h2><span></span><select id="metric" aria-label="Forecast metric"><option>Risk score</option><option>Rain chance (%)</option><option>Gusts (km/h)</option><option>Temperature (°C)</option></select></div><div id="chart"></div><div id="readout"></div></section>
+<section id="advice"></section></div>
+<div class="pair"><section id="geo"><div class="line"><h2>Delivery network</h2><span></span><button id="fit">View all</button></div><div id="map"></div><div class="line legend"><small>🟢 Low</small><small>🟠 Moderate</small><small>🔴 High</small><span></span><small id="cloud"></small></div></section>
+<section id="prediction"></section></div>
+<section id="compare"><div class="line"><h2>Hub comparison</h2><span></span><select id="filter" aria-label="Filter risk"><option>All levels</option><option>Low</option><option>Moderate</option><option>High</option></select><button id="manage">Edit hubs</button></div><div class="scroll"><table><thead><tr><th>Delivery hub</th><th>Risk score</th><th>Rain chance</th><th>Peak gust</th><th>Top factor</th><th>Best window · IST</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+<div hidden id="impact" class="pair">
+<section><h2>What if we reschedule deliveries?</h2><p>Set your own assumptions. These starting values illustrate a scenario. Weather risk is scored separately.</p>
+<form id="sim"><label>Scheduled deliveries<input type="number" id="orders" min="1" max="10000000" value="5000" required></label>
+<label>Assumed delays (%)<input type="number" id="rate" min="0" max="100" value="17" step=".1" required></label>
+<label>Cost per delay (₹)<input id="cost" type="number" min="0" max="1000000" value="50" required></label>
+<label>Orders rescheduled<input id="shift" type="number" min="0" max="5000" value="550" required></label>
+<label>Delays avoided among moved orders (%)<input id="success" type="number" min="0" max="100" value="80" required></label>
+<label>Cost per move (₹)<input type="number" id="fee" min="0" max="100000" value="5" required></label></form><button id="reset">Restore example</button></section>
+<section id="money" aria-live="polite"></section></div>
+<div hidden id="route" class="pair"><section><div class="line"><h2>Road alternatives</h2><span></span><small>India · city centres</small></div><div id="roads"></div><div id="options"></div></section>
+<section><h2>Plan a dispatch</h2><p id="origin"></p><label>Destination <select id="destination"></select></label>
+<label>Rank by <select id="objective"><option>Fastest</option><option>Shortest</option></select></label>
+<details><summary>Connect live traffic</summary><p>Optional TomTom Routing key. Sent to TomTom only when you request a route. Cleared on reload.</p><input id="traffic" type="password" autocomplete="off" aria-label="TomTom API key" placeholder="TomTom API key"></details>
+<button id="calculate" class="primary">Compare routes</button><p id="roadStatus" role="status"></p><small>OSRM provides road estimates without live traffic. The optional TomTom connection requests traffic-aware travel times. Neither includes loading or breaks.</small></section></div>
+<div hidden id="trends" class="pair"><section><div class="line"><h2>Past weather</h2><span></span><select id="pastMetric" aria-label="Historical metric"><option>Risk score</option><option>Rain chance (%)</option><option>Gusts (km/h)</option><option>Temperature (°C)</option></select></div><div id="bars"></div><small>Daily means from Open-Meteo hourly model data. First and last days may be partial.</small></section><section id="outliers"></section></div>
+<div hidden id="ask"><section><h2>Ask Sky</h2><p>Local question matching uses dashboard data. Ask about a hub, forecasts, savings, alerts or past risk.</p><div id="suggest"></div><div id="chat" aria-live="polite"></div><form id="question" class="line"><input required maxlength="180" id="query" placeholder="Compare Delhi and Noida" aria-label="Question"><button class="primary">Ask</button></form></section></div>
+<footer>Forecasts by <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a> and <a href="https://api.met.no/">MET Norway</a> · CC BY 4.0 &nbsp; / &nbsp; Times in IST &nbsp; / &nbsp; <button id="method">How scores work</button></footer></main>
+<dialog id="modal"><form method="dialog"><button style="float:right">Close</button></form><div id="panel"></div></dialog>
+<button id="float" title="Open dispatch alerts">Alerts</button><script src="engine.js"></script><script src="analytics.js"></script><script src="studio.js"></script><script src="app.js"></script><script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onload="paintMap(true)"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script></html>

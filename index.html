@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DispatchSky · Delivery intelligence</title>
+<link rel="stylesheet" href="launch.css">
+<nav><a href="./" class="brand"><i></i>DispatchSky</a><a href="#explore">Explore</a><a href="method.html">Method</a><a class="solid" href="dashboard.html">Open dashboard</a></nav>
+<main>
+<div class="intro"><h1>DispatchSky</h1><h2>Find a better time to deliver.</h2><p>Compare weather risk, road routes and delivery costs across 14 Indian hubs.</p></div>
+<div id="sequence"><div class="stage">
+<div class="halo"></div><div id="scene">
+<article class="screen">
+<div class="top"><b><i></i>DispatchSky</b><small>Illustrative preview</small></div>
+<div class="grid"><div class="panel"><b>Noida</b><small>Hourly disruption risk</small><svg viewBox="0 0 450 195" role="img" aria-label="Illustrative hourly risk curve"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#447cfe" stop-opacity=".5"/><stop offset="1" stop-color="#447cfe" stop-opacity="0"/></linearGradient></defs><path d="M0 25H450M0 75H450M0 125H450M0 175H450" stroke="#dbe4f7" stroke-dasharray="6 5"/><path d="M0 145Q30 130 55 143T120 103T180 82T235 45T305 94T360 120T450 155V190H0Z" fill="url(#g)"/><path d="M0 145Q30 130 55 143T120 103T180 82T235 45T305 94T360 120T450 155" stroke="#265dec" stroke-width="5" fill="none"/><circle cx="235" cy="45" r="8" stroke="white" stroke-width="4" fill="#265dec"/></svg><small>06:00　　　 12:00　　　 18:00</small></div>
+<div class="truck"><small>Dispatch window</small><b>13:00 – 16:00</b></div></div></article>
+<div class="chip left"><small>Rain chance</small><b>12%</b><div class="meter"></div></div>
+<div class="chip right"><small>Route comparison</small><b>25.7 km</b><small>Noida to Delhi</small></div></div>
+<div class="story"><h2 id="title">See the whole day.</h2><p id="copy">Spot the hours when weather could disrupt a delivery.</p></div>
+</div></div>
+<section id="explore"><h2>From forecast to dispatch.</h2><div class="features">
+<article><small>01 / Timing</small><h3>Choose a window</h3><p>Set limits for rain, gusts and heat. Compare consecutive hours and see why the lowest-risk window was selected.</p></article>
+<article><small>02 / Routes</small><h3>Compare the roads</h3><p>Rank available routes by distance or time. Connect your own TomTom key for traffic-aware estimates.</p></article>
+<article><small>03 / Costs</small><h3>Test a decision</h3><p>Change order volume and rescheduling fees to see when moving a batch could save money.</p></article></div>
+<a class="solid" href="dashboard.html">Try the dashboard</a> <a class="plain" href="method.html">Method</a></section></main>
+<script>
+const seq=document.querySelector('#sequence'),stage=seq.firstElementChild
+const steps=[['See the whole day.','Spot the hours when weather could disrupt a delivery.'],['Compare your options.','Weigh travel time against distance before choosing a route.'],['Know the cost.','Test an alternative dispatch plan before moving orders.']]
+function frame(){
+ const p=Math.max(0,Math.min(1,-seq.getBoundingClientRect().top/Math.max(1,seq.offsetHeight-stage.offsetHeight)))
+ stage.style.setProperty('--p',p)
+ const s=steps[Math.min(2,Math.floor(p*3))]
+ document.querySelector('#title').textContent=s[0];document.querySelector('#copy').textContent=s[1]
+}
+addEventListener('scroll',frame,{passive:true});frame()
+</script></html>
