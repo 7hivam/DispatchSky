@@ -3,7 +3,7 @@ let prefs=JSON.parse(localStorage.plan||'null')||{cities:names.slice(0,6),limits
 const clock=t=>new Date((t+19800)*1000).toISOString().slice(11,16)
 const date=t=>new Date((t+19800)*1000).toISOString().slice(0,10)
 const level=r=>r>=70?'High':r>=40?'Moderate':'Low'
-const slot=b=>clock(b.time)+' – '+clock(b.time+prefs.n*3600)+(date(b.time+prefs.n*3600)!==date(hour())?' +1':'')
+const slot=b=>{const end=b.time+prefs.n*3600;return (date(b.time)!==date(hour())?'Tomorrow ':'')+clock(b.time)+' – '+clock(end)+(date(end)!==date(b.time)?' +1':'')}
 const paths=['M12 2L3 6v6q0 6 9 10 9-4 9-10V6z M12 8v5m0 3v.1','M6 16a5 5 0 0 1 1-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8M10 14l-2 6m7-6-2 6','M3 8h11a3 3 0 1 0-3-3M2 12h17a2 2 0 1 0-2-2M5 16h9a3 3 0 1 1-3 3','M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 9v9']
 function render(){
  series=Object.fromEntries(names.map((c,i)=>[c,raw[i].map(a=>score(a,prefs.limits))]))
@@ -13,7 +13,7 @@ function render(){
  let a=series[city],v=a[0],b=best(a,prefs.n)
  $('metrics').innerHTML=[['Disruption risk',v.risk,' / 100','<em class="'+level(v.risk)+'">'+level(v.risk)+'</em>','#275ced'],['Rain chance',v.p,'% ',v.rain+' mm this hour','#0087bb'],['Wind gusts',v.gust,' km/h','Hourly maximum','#7654d6'],['Temperature',v.temp,'°C','Air at 2 metres','#d87517']].map(([title,num,unit,desc,color],i)=>`<section><div class="icon" style="background:${color}14"><svg width="23" height="23" viewBox="0 0 24 24" stroke="${color}" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg></div><h3>${title}</h3><div class="big">${num}<b class="unit">${unit}</b></div><small>${desc}</small></section>`).join('')
  $('advice').innerHTML=`<b>Best dispatch window</b><h2>${slot(b)}</h2><small>${city} · IST · Peak risk ${b.peak}/100</small><br><button id="why">Why this window?</button>`
- $('why').onclick=()=>show('Window analysis',`<p>${city} · ${date(b.time)} · ${slot(b)} IST</p><p>Of ${24-prefs.n} upcoming ${prefs.n}-hour windows, this one has the lowest peak score. Ties favour lower average risk, then the earliest start. +1 indicates the window reaches tomorrow.</p><p>${b.peak>=70?'Even this window has high risk. Review before dispatch.':'Check local conditions before dispatch.'}</p>`+a.filter(x=>x.time>=b.time&&x.time<b.time+prefs.n*3600).map(x=>`<p>${clock(x.time)} · ${x.driver} · ${x.risk}/100</p>`).join(''))
+ $('why').onclick=()=>show('Window analysis',`<p>${city} · ${date(b.time)} · ${slot(b)} IST</p><p>Of ${24-prefs.n} upcoming ${prefs.n}-hour windows, this one has the lowest peak score. Ties favour lower average risk, then the earliest start. +1 indicates the end is on the following day.</p><p>${b.peak>=70?'Even this window has high risk. Review before dispatch.':'Check local conditions before dispatch.'}</p>`+a.filter(x=>x.time>=b.time&&x.time<b.time+prefs.n*3600).map(x=>`<p>${clock(x.time)} · ${x.driver} · ${x.risk}/100</p>`).join(''))
  draw();table();analytics();updateStudio()
 }
 function table(){
@@ -89,13 +89,13 @@ async function refresh(){
  data.forEach(({hourly:h},i)=>{
  let j=h.time.indexOf(now)
  let a=h.time.slice(j-168,j).map((t,k)=>[t,...fields.map(f=>h[f][j-168+k])])
- if(a.length===168&&a.every(row=>row.every(Number.isFinite)))training[names[i]]=a
+ if(j>=168&&a.length===168&&a.every((row,k)=>row[0]===now+(k-168)*3600&&row.every(Number.isFinite)))training[names[i]]=a
  });stamp=Math.floor(Date.now()/1000);mode='Live'
  localStorage.last=JSON.stringify({stamp,raw})
  localStorage.log=JSON.stringify([{stamp,values:raw.map(a=>a[0])},...JSON.parse(localStorage.log||'[]')].slice(0,96))
  }catch(err){
- let last=JSON.parse(localStorage.last||'null')
- if(last&&last.raw[0][0][0]===now){raw=last.raw;stamp=last.stamp;mode='Cached'}
+ let last;try{last=JSON.parse(localStorage.last||'null')}catch{}
+ if(last?.raw?.length===names.length&&last.raw.every(a=>Array.isArray(a)&&a.length===24&&a.every((r,i)=>Array.isArray(r)&&r.length===5&&r[0]===now+i*3600&&r.every(Number.isFinite)))){raw=last.raw;stamp=last.stamp;mode='Cached'}
  else{raw=demo(now);mode='Sample'}
  }
  busy=false;$('refresh').disabled=false;render()
@@ -103,4 +103,6 @@ async function refresh(){
 $('refresh').onclick=refresh
 $('alerts').onclick=$('float').onclick=alertsPanel;$('fit').onclick=()=>paintMap(true)
 startStudio();mode='Sample';raw=demo(hour());render();refresh();setInterval(refresh,900000)
+// Keep the recommended start time in the future when the IST hour rolls over.
+setInterval(()=>{if(!busy&&raw[0][0][0]!==hour())refresh()},30000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&raw[0][0][0]!==hour())refresh()})

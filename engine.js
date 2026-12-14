@@ -6,6 +6,7 @@ function normalize(data,now){
  let i=h.time.indexOf(now)
  if(i<0||h.time.length-i<24)throw Error('Incomplete time series')
  return Array.from({length:24},(_,j)=>{
+ if(h.time[i+j]!==now+j*3600)throw Error('Nonconsecutive forecast hours')
  let a=fields.map(f=>h[f][i+j])
  if(!a.every(Number.isFinite))throw Error('Missing values')
  return [now+j*3600,...a]})

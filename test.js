@@ -32,3 +32,26 @@ assert.equal(intent('estimated savings'),'cost')
 assert.equal(intent('Next hour prediction?'),'model')
 console.log('Simulation and question matching tests passed')
 `)
+eval(require('fs').readFileSync('engine.js','utf8')+require('fs').readFileSync('studio.js','utf8')+`
+const names=Object.keys(hubs),city='Delhi',prefs={cities:['Delhi','Noida'],limits:[60,40,38],n:3}
+const series={Delhi:[score([0,25,95,0,0],prefs.limits)],Noida:[score([0,22,0,0,0],prefs.limits)]}
+assert.match(answer('What is the risk in Noida?'),/^Noida/)
+assert.match(answer('What is the weather in Delhi?'),/^Delhi/)
+assert.match(answer('Which city has the highest risk?'),/Delhi/)
+assert.match(answer('Compare hubs'),/two hubs/)
+assert.match(answer('Any alerts for Noida?'),/no high risk/)
+const times=Array.from({length:24},(_,i)=>i*3600)
+const h={time:times}
+fields.forEach(f=>h[f]=times.map(()=>0))
+h.time[2]=h.time[3]
+assert.throws(()=>normalize([{hourly:h}],0),/Nonconsecutive/)
+for(const hub of demo(hour())){
+ const v=hub.map(row=>score(row,prefs.limits))
+ for(let n=1;n<=12;n++){
+ const b=best(v,n)
+ const options=v.slice(1,25-n).map((_,i)=>Math.max(...v.slice(i+1,i+1+n).map(x=>x.risk)))
+ assert.equal(b.peak,Math.min(...options))
+ }
+}
+console.log('City questions, duplicate hours and 168 hub/window combinations passed')
+`)

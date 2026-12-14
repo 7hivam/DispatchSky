@@ -115,7 +115,15 @@ const examples={
  model:['machine learning prediction model','predict next hour risk']
 }
 function intent(q){
- const words=s=>new Set(s.toLowerCase().match(/[a-z]+/g)||[])
+ const text=q.toLowerCase()
+ if(/\b(past|historical|history|week|trend|anomalies|unusual)\b/.test(text))return 'history'
+ if(/\b(highest|worst|riskiest|most risky)\b/.test(text))return 'high'
+ if(/\b(predict|prediction|next hour|model)\b/.test(text))return 'model'
+ if(/\b(compare|versus|vs|comparison)\b/.test(text))return 'compare'
+ if(/\b(dispatch|window|send orders)\b/.test(text))return 'window'
+ if(/\b(alerts?|warnings?)\b/.test(text))return 'alerts'
+ if(/\b(weather|risk|rain|rainfall|wind|gusts?|temperature|forecast)\b/.test(text))return 'weather'
+ const words=s=>new Set((s.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>!['what','is','the','a','of','in','i','on','do','for','how','to','my','and','are','it'].includes(w)))
  const a=words(q)
  let winner='',top=.15
  for(const [type,phrases] of Object.entries(examples))for(const phrase of phrases){
@@ -128,12 +136,18 @@ function answer(q){
  const matches=names.filter(c=>new RegExp('\\b'+c+'\\b','i').test(q)),c=matches[0]||city
  const summary=n=>{const v=series[n][0];return n+' · '+v.risk+'/100 risk, '+v.temp+'°C, '+v.p+'% rain chance, gusts '+v.gust+' km/h.'}
  const task=intent(q)
+ if(task==='compare'&&matches.length<2)return 'Name two hubs to compare, for example Delhi and Noida.'
+ if(task==='weather'&&matches.length===1)return summary(c)
  if(task==='cost'){let s=scenario();return s?'Illustrative scenario for '+city+' · '+rupees(s.saving)+' net savings after moving costs.':'Correct the cost simulator inputs first.'}
  if(matches.length>1&&/week|days|histor|past/i.test(q))return matches.map(n=>n+' · seven-day mean risk '+(stats(n)?.mean.toFixed(1)??'unavailable')).join(' · ')
  if(matches.length>1)return matches.map(summary).join(' ')
  if(task==='high')return 'Highest current risk among selected hubs. '+summary(prefs.cities.slice().sort((a,b)=>series[b][0].risk-series[a][0].risk)[0])
+ if(task==='alerts'&&matches.length===1){
+ const hit=series[c].slice(0,4).find(v=>v.risk>=70)
+ return hit?c+' · '+clock(hit.time)+' IST · '+hit.driver:c+' · no high risk in the next four hourly readings.'
+ }
  if(task==='alerts')return activeAlerts.map(a=>a.c+' · '+clock(a.time)+' IST · '+a.driver).join(' / ')||'No high-risk hours in the next four hourly readings for selected hubs.'
- if(task==='window'){let b=best(series[c],prefs.n);return c+' · '+date(b.time)+' · '+slot(b)+' IST, peak risk '+b.peak+'/100.'}
+ if(task==='window'){let b=best(series[c],prefs.n);return c+' · '+slot(b)+' IST, peak risk '+b.peak+'/100.'}
  if(task==='history'){const s=stats(c);return s?c+' · mean risk '+s.mean.toFixed(1)+'/100 over seven days. '+s.unusual.length+' unusual hours.':'Complete live history unavailable.'}
  if(task==='model'){const m=stats(c)&&predict(training[c],series[c][0],prefs.limits);return m?c+' · next-hour risk estimate '+m.value+'/100. Recent model error '+m.err+' points, baseline '+m.base+'.':'Model unavailable.'}
  if(task==='weather')return summary(c)
